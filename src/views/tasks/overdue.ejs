@@ -1,0 +1,281 @@
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 text-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Overdue Tasks
+                </h1>
+                <a href="/tasks" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to All Tasks
+                </a>
+            </div>
+
+            <% if (tasks.length > 0) { %>
+                <div class="alert alert-danger mb-4">
+                    <h5 class="alert-heading">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Attention Required!
+                    </h5>
+                    <p class="mb-0">
+                        You have <strong><%= tasks.length %></strong> overdue task(s) that need immediate attention.
+                        Please update these tasks as soon as possible.
+                    </p>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Assigned To</th>
+                                        <th>Due Date</th>
+                                        <th>Days Overdue</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% tasks.forEach(function(task) { %>
+                                        <tr class="table-danger">
+                                            <td>
+                                                <div>
+                                                    <a href="/tasks/<%= task.id %>" class="text-decoration-none fw-bold">
+                                                        <i class="bi bi-exclamation-triangle text-danger me-1"></i>
+                                                        <%= task.title %>
+                                                    </a>
+                                                    <% if (task.description) { %>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            <%= task.description.substring(0, 100) %>
+                                                            <%= task.description.length > 100 ? '...' : '' %>
+                                                        </small>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm status-select" 
+                                                        data-task-id="<%= task.id %>" 
+                                                        style="min-width: 120px;">
+                                                    <% Object.entries(taskStatus).forEach(function([key, value]) { %>
+                                                        <option value="<%= value %>" <%= task.status === value ? 'selected' : '' %>>
+                                                            <%= value.replace('_', ' ').toUpperCase() %>
+                                                        </option>
+                                                    <% }); %>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-<%= task.getPriorityColor() %>">
+                                                    <%= task.priority.toUpperCase() %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (task.assignedUser) { %>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="bi bi-person-circle me-1"></i>
+                                                        <%= task.assignedUser %>
+                                                    </div>
+                                                <% } else { %>
+                                                    <span class="text-muted">
+                                                        <i class="bi bi-person-x me-1"></i>Unassigned
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (task.dueDate) { %>
+                                                    <% const dueDate = new Date(task.dueDate); %>
+                                                    <span class="text-danger">
+                                                        <i class="bi bi-calendar-x me-1"></i>
+                                                        <%= dueDate.toLocaleDateString() %>
+                                                        <br>
+                                                        <small><%= dueDate.toLocaleTimeString() %></small>
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (task.dueDate) { %>
+                                                    <% const dueDate = new Date(task.dueDate); %>
+                                                    <% const now = new Date(); %>
+                                                    <% const daysOverdue = Math.ceil((now - dueDate) / (1000 * 60 * 60 * 24)); %>
+                                                    <span class="badge bg-danger">
+                                                        <%= daysOverdue %> day<%= daysOverdue !== 1 ? 's' : '' %>
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="/tasks/<%= task.id %>" class="btn btn-outline-primary" title="View">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a href="/tasks/<%= task.id %>/edit" class="btn btn-outline-warning" title="Edit">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <% if (task.status !== taskStatus.COMPLETED) { %>
+                                                        <button type="button" class="btn btn-success btn-sm complete-task" 
+                                                                data-task-id="<%= task.id %>" 
+                                                                title="Mark Complete">
+                                                            <i class="bi bi-check-circle"></i>
+                                                        </button>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h6 class="mb-0">
+                                    <i class="bi bi-lightning me-2"></i>Quick Actions
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-success w-100 mb-2" id="markAllComplete">
+                                            <i class="bi bi-check-circle me-1"></i>Mark All Complete
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button type="button" class="btn btn-primary w-100 mb-2" id="startAllTasks">
+                                            <i class="bi bi-play-circle me-1"></i>Start All Tasks
+                                        </button>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <a href="/tasks/create" class="btn btn-outline-primary w-100 mb-2">
+                                            <i class="bi bi-plus me-1"></i>Create New Task
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5">
+                    <i class="bi bi-check-circle display-4 text-success"></i>
+                    <h4 class="mt-3 text-success">Great! No overdue tasks</h4>
+                    <p class="text-muted">All your tasks are on track. Keep up the good work!</p>
+                    <div class="mt-4">
+                        <a href="/tasks" class="btn btn-primary me-2">
+                            <i class="bi bi-list-task me-1"></i>View All Tasks
+                        </a>
+                        <a href="/tasks/create" class="btn btn-outline-primary">
+                            <i class="bi bi-plus me-1"></i>Create New Task
+                        </a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Status change handler
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const taskId = this.dataset.taskId;
+            const newStatus = this.value;
+            
+            fetch(`/tasks/${taskId}/status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to update task status');
+                    location.reload();
+                }
+            })
+            .catch(error => {
+                console.error('Status update error:', error);
+                alert('An error occurred while updating task status');
+                location.reload();
+            });
+        });
+    });
+
+    // Complete individual task
+    document.querySelectorAll('.complete-task').forEach(button => {
+        button.addEventListener('click', function() {
+            const taskId = this.dataset.taskId;
+            updateTaskStatus(taskId, 'completed');
+        });
+    });
+
+    // Mark all complete
+    document.getElementById('markAllComplete')?.addEventListener('click', function() {
+        if (confirm('Are you sure you want to mark all overdue tasks as completed?')) {
+            const taskIds = Array.from(document.querySelectorAll('.status-select')).map(select => select.dataset.taskId);
+            Promise.all(taskIds.map(id => updateTaskStatus(id, 'completed', false)))
+                .then(() => {
+                    alert('All overdue tasks marked as completed');
+                    location.reload();
+                })
+                .catch(error => {
+                    console.error('Bulk update error:', error);
+                    alert('Some tasks could not be updated. Please try again.');
+                    location.reload();
+                });
+        }
+    });
+
+    // Start all tasks
+    document.getElementById('startAllTasks')?.addEventListener('click', function() {
+        if (confirm('Are you sure you want to start all pending overdue tasks?')) {
+            const pendingTaskIds = Array.from(document.querySelectorAll('.status-select'))
+                .filter(select => select.value === 'pending')
+                .map(select => select.dataset.taskId);
+            
+            if (pendingTaskIds.length === 0) {
+                alert('No pending tasks to start');
+                return;
+            }
+            
+            Promise.all(pendingTaskIds.map(id => updateTaskStatus(id, 'in_progress', false)))
+                .then(() => {
+                    alert(`${pendingTaskIds.length} task(s) started`);
+                    location.reload();
+                })
+                .catch(error => {
+                    console.error('Bulk update error:', error);
+                    alert('Some tasks could not be updated. Please try again.');
+                    location.reload();
+                });
+        }
+    });
+
+    function updateTaskStatus(taskId, status, showAlert = true) {
+        return fetch(`/tasks/${taskId}/status`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.success && showAlert) {
+                alert(data.error || 'Failed to update task status');
+            }
+            return data;
+        });
+    }
+});
+</script>

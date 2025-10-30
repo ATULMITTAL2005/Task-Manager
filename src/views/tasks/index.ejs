@@ -1,0 +1,351 @@
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">
+                    <i class="bi bi-list-task me-2"></i>Tasks
+                </h1>
+                <a href="/tasks/create" class="btn btn-primary">
+                    <i class="bi bi-plus me-1"></i>New Task
+                </a>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" action="/tasks" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   placeholder="Title or description..." 
+                                   value="<%= filters.search || '' %>">
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All Status</option>
+                                <% Object.entries(taskStatus).forEach(function([key, value]) { %>
+                                    <option value="<%= value %>" <%= filters.status === value ? 'selected' : '' %>>
+                                        <%= value.replace('_', ' ').toUpperCase() %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <label for="priority" class="form-label">Priority</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="">All Priority</option>
+                                <% Object.entries(taskPriority).forEach(function([key, value]) { %>
+                                    <option value="<%= value %>" <%= filters.priority === value ? 'selected' : '' %>>
+                                        <%= value.toUpperCase() %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+
+                        <% if (isManager || isAdmin) { %>
+                        <div class="col-md-2">
+                            <label for="assignedTo" class="form-label">Assigned To</label>
+                            <select class="form-select" id="assignedTo" name="assignedTo">
+                                <option value="">All Users</option>
+                                <% users.forEach(function(assignUser) { %>
+                                    <option value="<%= assignUser.id %>" <%= filters.assignedTo == assignUser.id ? 'selected' : '' %>>
+                                        <%= assignUser.username %>
+                                    </option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% } %>
+                        
+                        <div class="col-md-2">
+                            <label for="sortBy" class="form-label">Sort By</label>
+                            <select class="form-select" id="sortBy" name="sortBy">
+                                <option value="created_at" <%= filters.sortBy === 'created_at' ? 'selected' : '' %>>Created Date</option>
+                                <option value="due_date" <%= filters.sortBy === 'due_date' ? 'selected' : '' %>>Due Date</option>
+                                <option value="priority" <%= filters.sortBy === 'priority' ? 'selected' : '' %>>Priority</option>
+                                <option value="status" <%= filters.sortBy === 'status' ? 'selected' : '' %>>Status</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-1">
+                            <label for="sortOrder" class="form-label">Order</label>
+                            <select class="form-select" id="sortOrder" name="sortOrder">
+                                <option value="DESC" <%= filters.sortOrder === 'DESC' ? 'selected' : '' %>>Desc</option>
+                                <option value="ASC" <%= filters.sortOrder === 'ASC' ? 'selected' : '' %>>Asc</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="bi bi-search me-1"></i>Filter
+                            </button>
+                            <a href="/tasks" class="btn btn-outline-secondary">
+                                <i class="bi bi-x me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tasks Table -->
+            <div class="card">
+                <div class="card-body">
+                    <% if (tasks.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Assigned To</th>
+                                        <th>Due Date</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% tasks.forEach(function(task) { %>
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <a href="/tasks/<%= task.id %>" class="text-decoration-none fw-bold">
+                                                        <%= task.title %>
+                                                    </a>
+                                                    <% if (task.description) { %>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            <%= task.description.substring(0, 100) %>
+                                                            <%= task.description.length > 100 ? '...' : '' %>
+                                                        </small>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <select class="form-select form-select-sm status-select" 
+                                                        data-task-id="<%= task.id %>" 
+                                                        style="min-width: 120px;">
+                                                    <% Object.entries(taskStatus).forEach(function([key, value]) { %>
+                                                        <option value="<%= value %>" <%= task.status === value ? 'selected' : '' %>>
+                                                            <%= value.replace('_', ' ').toUpperCase() %>
+                                                        </option>
+                                                    <% }); %>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-<%= task.getPriorityColor() %>">
+                                                    <%= task.priority.toUpperCase() %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <% if (task.assignedUser) { %>
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="bi bi-person-circle me-1"></i>
+                                                        <%= task.assignedUser %>
+                                                    </div>
+                                                <% } else { %>
+                                                    <span class="text-muted">
+                                                        <i class="bi bi-person-x me-1"></i>Unassigned
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (task.dueDate) { %>
+                                                    <% const dueDate = new Date(task.dueDate); %>
+                                                    <% const isOverdue = task.isOverdue(); %>
+                                                    <span class="<%= isOverdue ? 'text-danger' : '' %>">
+                                                        <% if (isOverdue) { %>
+                                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                                        <% } %>
+                                                        <%= dueDate.toLocaleDateString() %>
+                                                    </span>
+                                                <% } else { %>
+                                                    <span class="text-muted">No due date</span>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    <%= new Date(task.createdAt).toLocaleDateString() %>
+                                                    <br>by <%= task.createdByUser %>
+                                                </small>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="/tasks/<%= task.id %>" class="btn btn-outline-primary" title="View">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <a href="/tasks/<%= task.id %>/edit" class="btn btn-outline-warning" title="Edit">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <% if (isAdmin || isManager || task.createdBy === user.id) { %>
+                                                        <button type="button" class="btn btn-outline-danger delete-task" 
+                                                                data-task-id="<%= task.id %>" 
+                                                                data-task-title="<%= task.title %>" 
+                                                                title="Delete">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <% if (pagination.totalPages > 1) { %>
+                            <nav aria-label="Tasks pagination" class="mt-4">
+                                <ul class="pagination justify-content-center">
+                                    <% if (pagination.hasPrevPage) { %>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=<%= pagination.currentPage - 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                                Previous
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <% for (let i = Math.max(1, pagination.currentPage - 2); i <= Math.min(pagination.totalPages, pagination.currentPage + 2); i++) { %>
+                                        <li class="page-item <%= i === pagination.currentPage ? 'active' : '' %>">
+                                            <a class="page-link" href="?page=<%= i %>&<%= new URLSearchParams(filters).toString() %>">
+                                                <%= i %>
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                    
+                                    <% if (pagination.hasNextPage) { %>
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page=<%= pagination.currentPage + 1 %>&<%= new URLSearchParams(filters).toString() %>">
+                                                Next
+                                            </a>
+                                        </li>
+                                    <% } %>
+                                </ul>
+                            </nav>
+                            
+                            <div class="text-center text-muted">
+                                Showing <%= ((pagination.currentPage - 1) * 10) + 1 %> to 
+                                <%= Math.min(pagination.currentPage * 10, pagination.totalCount) %> 
+                                of <%= pagination.totalCount %> tasks
+                            </div>
+                        <% } %>
+                    <% } else { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-4 text-muted"></i>
+                            <h4 class="mt-3">No tasks found</h4>
+                            <p class="text-muted">Create your first task to get started</p>
+                            <a href="/tasks/create" class="btn btn-primary">
+                                <i class="bi bi-plus me-1"></i>Create Task
+                            </a>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete the task "<span id="deleteTaskTitle"></span>"?</p>
+                <p class="text-danger"><strong>This action cannot be undone.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Delete Task</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Status change handler
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const taskId = this.dataset.taskId;
+            const newStatus = this.value;
+            
+            fetch(`/tasks/${taskId}/status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success message
+                    showAlert('success', 'Task status updated successfully');
+                } else {
+                    // Revert select and show error
+                    showAlert('danger', data.error || 'Failed to update task status');
+                    location.reload(); // Reload to revert changes
+                }
+            })
+            .catch(error => {
+                console.error('Status update error:', error);
+                showAlert('danger', 'An error occurred while updating task status');
+                location.reload();
+            });
+        });
+    });
+
+    // Delete task handler
+    let deleteTaskId;
+    document.querySelectorAll('.delete-task').forEach(button => {
+        button.addEventListener('click', function() {
+            deleteTaskId = this.dataset.taskId;
+            const taskTitle = this.dataset.taskTitle;
+            document.getElementById('deleteTaskTitle').textContent = taskTitle;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        });
+    });
+
+    document.getElementById('confirmDelete').addEventListener('click', function() {
+        if (deleteTaskId) {
+            fetch(`/tasks/${deleteTaskId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    showAlert('danger', data.error || 'Failed to delete task');
+                }
+            })
+            .catch(error => {
+                console.error('Delete error:', error);
+                showAlert('danger', 'An error occurred while deleting the task');
+            });
+        }
+        bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+    });
+});
+
+// Utility function to show alerts
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    const container = document.querySelector('.container-fluid');
+    container.insertAdjacentHTML('afterbegin', alertHtml);
+}
+</script>

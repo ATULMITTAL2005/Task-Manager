@@ -1,0 +1,351 @@
+<div class="container-fluid mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">
+                    <i class="bi bi-person-gear me-2"></i>My Profile
+                </h1>
+            </div>
+
+            <!-- Profile Information Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-person me-2"></i>Profile Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm" action="/profile" method="POST" novalidate>
+                        <div class="text-center mb-4">
+                            <div class="avatar-circle-large mx-auto mb-3">
+                                <%= user.username.charAt(0).toUpperCase() %>
+                            </div>
+                            <h5><%= user.username %></h5>
+                            <span class="badge bg-<%= user.role === 'admin' ? 'danger' : user.role === 'manager' ? 'warning text-dark' : 'primary' %> fs-6">
+                                <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                            </span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">
+                                    Username <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" 
+                                       class="form-control <%= errors && errors.username ? 'is-invalid' : '' %>" 
+                                       id="username" 
+                                       name="username" 
+                                       value="<%= formData ? formData.username : user.username %>" 
+                                       required>
+                                <% if (errors && errors.username) { %>
+                                    <div class="invalid-feedback">
+                                        <%= errors.username %>
+                                    </div>
+                                <% } %>
+                                <div class="form-text">
+                                    Username must be 3-30 characters long and contain only letters, numbers, and underscores
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    Email Address <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" 
+                                       class="form-control <%= errors && errors.email ? 'is-invalid' : '' %>" 
+                                       id="email" 
+                                       name="email" 
+                                       value="<%= formData ? formData.email : user.email %>" 
+                                       required>
+                                <% if (errors && errors.email) { %>
+                                    <div class="invalid-feedback">
+                                        <%= errors.email %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle me-1"></i>Update Profile
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Change Password Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-key me-2"></i>Change Password
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form id="passwordForm" action="/profile/password" method="POST" novalidate>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="currentPassword" class="form-label">
+                                    Current Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control <%= passwordErrors && passwordErrors.currentPassword ? 'is-invalid' : '' %>" 
+                                           id="currentPassword" 
+                                           name="currentPassword" 
+                                           required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleCurrentPassword">
+                                        <i class="bi bi-eye" id="toggleCurrentIcon"></i>
+                                    </button>
+                                    <% if (passwordErrors && passwordErrors.currentPassword) { %>
+                                        <div class="invalid-feedback">
+                                            <%= passwordErrors.currentPassword %>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="newPassword" class="form-label">
+                                    New Password <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" 
+                                           class="form-control <%= passwordErrors && passwordErrors.newPassword ? 'is-invalid' : '' %>" 
+                                           id="newPassword" 
+                                           name="newPassword" 
+                                           required 
+                                           minlength="6">
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword">
+                                        <i class="bi bi-eye" id="toggleNewIcon"></i>
+                                    </button>
+                                    <% if (passwordErrors && passwordErrors.newPassword) { %>
+                                        <div class="invalid-feedback">
+                                            <%= passwordErrors.newPassword %>
+                                        </div>
+                                    <% } %>
+                                </div>
+                                <div class="form-text">
+                                    Password must be at least 6 characters long
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="confirmNewPassword" class="form-label">
+                                    Confirm New Password <span class="text-danger">*</span>
+                                </label>
+                                <input type="password" 
+                                       class="form-control <%= passwordErrors && passwordErrors.confirmNewPassword ? 'is-invalid' : '' %>" 
+                                       id="confirmNewPassword" 
+                                       name="confirmNewPassword" 
+                                       required 
+                                       minlength="6">
+                                <% if (passwordErrors && passwordErrors.confirmNewPassword) { %>
+                                    <div class="invalid-feedback">
+                                        <%= passwordErrors.confirmNewPassword %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-key me-1"></i>Change Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Account Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Account Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Role</label>
+                            <p class="mb-0">
+                                <span class="badge bg-<%= user.role === 'admin' ? 'danger' : user.role === 'manager' ? 'warning text-dark' : 'primary' %>">
+                                    <%= user.role.charAt(0).toUpperCase() + user.role.slice(1) %>
+                                </span>
+                            </p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Member Since</label>
+                            <p class="mb-0"><%= new Date(user.createdAt).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                            }) %></p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Last Profile Update</label>
+                            <p class="mb-0">
+                                <% if (user.updatedAt) { %>
+                                    <%= new Date(user.updatedAt).toLocaleDateString('en-US', { 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric' 
+                                    }) %>
+                                <% } else { %>
+                                    Never
+                                <% } %>
+                            </p>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">User ID</label>
+                            <p class="mb-0 text-mono"><%= user.id %></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle-large {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-color: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 32px;
+}
+
+.text-mono {
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    background-color: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility functions
+    function setupPasswordToggle(toggleButtonId, passwordFieldId, iconId) {
+        document.getElementById(toggleButtonId).addEventListener('click', function() {
+            const passwordField = document.getElementById(passwordFieldId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.className = 'bi bi-eye-slash';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.className = 'bi bi-eye';
+            }
+        });
+    }
+
+    // Setup password toggles
+    setupPasswordToggle('toggleCurrentPassword', 'currentPassword', 'toggleCurrentIcon');
+    setupPasswordToggle('toggleNewPassword', 'newPassword', 'toggleNewIcon');
+
+    // Profile form validation
+    const profileForm = document.getElementById('profileForm');
+    const username = document.getElementById('username');
+
+    username.addEventListener('input', function() {
+        const usernamePattern = /^[a-zA-Z0-9_]{3,30}$/;
+        if (this.value && !usernamePattern.test(this.value)) {
+            this.setCustomValidity('Username must be 3-30 characters long and contain only letters, numbers, and underscores');
+            this.classList.add('is-invalid');
+        } else {
+            this.setCustomValidity('');
+            this.classList.remove('is-invalid');
+        }
+    });
+
+    profileForm.addEventListener('submit', function(e) {
+        if (!profileForm.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+            profileForm.classList.add('was-validated');
+            
+            const firstInvalid = profileForm.querySelector('.is-invalid, :invalid');
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
+        }
+    });
+
+    // Password form validation
+    const passwordForm = document.getElementById('passwordForm');
+    const newPassword = document.getElementById('newPassword');
+    const confirmNewPassword = document.getElementById('confirmNewPassword');
+
+    function validatePasswordMatch() {
+        if (confirmNewPassword.value && newPassword.value !== confirmNewPassword.value) {
+            confirmNewPassword.setCustomValidity('Passwords do not match');
+            confirmNewPassword.classList.add('is-invalid');
+        } else {
+            confirmNewPassword.setCustomValidity('');
+            confirmNewPassword.classList.remove('is-invalid');
+        }
+    }
+
+    newPassword.addEventListener('input', validatePasswordMatch);
+    confirmNewPassword.addEventListener('input', validatePasswordMatch);
+
+    passwordForm.addEventListener('submit', function(e) {
+        validatePasswordMatch();
+        
+        if (!passwordForm.checkValidity() || newPassword.value !== confirmNewPassword.value) {
+            e.preventDefault();
+            e.stopPropagation();
+            passwordForm.classList.add('was-validated');
+            
+            const firstInvalid = passwordForm.querySelector('.is-invalid, :invalid');
+            if (firstInvalid) {
+                firstInvalid.focus();
+            }
+        }
+    });
+
+    // Remove server-side validation classes on input
+    document.querySelectorAll('.is-invalid').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+
+    // Auto-clear password form after successful submission
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('passwordChanged') === 'true') {
+        passwordForm.reset();
+        showAlert('success', 'Password changed successfully!');
+    }
+    if (urlParams.get('profileUpdated') === 'true') {
+        showAlert('success', 'Profile updated successfully!');
+    }
+});
+
+// Utility function to show alerts
+function showAlert(type, message) {
+    const alertHtml = `
+        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    const container = document.querySelector('.container-fluid');
+    container.insertAdjacentHTML('afterbegin', alertHtml);
+}
+</script>
