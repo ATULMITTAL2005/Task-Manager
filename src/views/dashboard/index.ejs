@@ -1,256 +1,266 @@
 <div class="container-fluid mt-4">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h1 class="h3">
-                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
-                </h1>
-                <div class="text-muted">
-                    Welcome back, <strong><%= user.username %></strong>
-                </div>
-            </div>
-
-            <!-- Statistics Cards -->
-            <div class="row mb-4">
-                <div class="col-md-3 mb-3">
-                    <div class="card bg-primary text-white h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <h6 class="card-title">Total Tasks</h6>
-                                    <h2 class="mb-0"><%= taskStats.total %></h2>
-                                </div>
-                                <div class="align-self-center">
-                                    <i class="bi bi-list-task fs-1"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <div class="card bg-warning text-white h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <h6 class="card-title">Pending</h6>
-                                    <h2 class="mb-0"><%= taskStats.pending %></h2>
-                                </div>
-                                <div class="align-self-center">
-                                    <i class="bi bi-clock fs-1"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <div class="card bg-info text-white h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <h6 class="card-title">In Progress</h6>
-                                    <h2 class="mb-0"><%= taskStats.in_progress %></h2>
-                                </div>
-                                <div class="align-self-center">
-                                    <i class="bi bi-gear fs-1"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <div class="card bg-success text-white h-100">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <h6 class="card-title">Completed</h6>
-                                    <h2 class="mb-0"><%= taskStats.completed %></h2>
-                                </div>
-                                <div class="align-self-center">
-                                    <i class="bi bi-check-circle fs-1"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Overdue Tasks Alert -->
-            <% if (taskStats.overdue > 0) { %>
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="alert alert-danger">
-                        <h5 class="alert-heading">
-                            <i class="bi bi-exclamation-triangle me-2"></i>
-                            Overdue Tasks
-                        </h5>
-                        <p class="mb-2">You have <strong><%= taskStats.overdue %></strong> overdue task(s) that need attention.</p>
-                        <a href="/tasks/overdue" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-eye me-1"></i>View Overdue Tasks
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <% } %>
-
-            <div class="row">
-                <!-- Recent Tasks -->
-                <div class="col-md-8 mb-4">
-                    <div class="card">
-                        <div class="card-header d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0">
-                                <i class="bi bi-clock-history me-2"></i>Recent Tasks
-                            </h5>
-                            <a href="/tasks" class="btn btn-outline-primary btn-sm">View All</a>
-                        </div>
-                        <div class="card-body">
-                            <% if (recentTasks.length > 0) { %>
-                                <div class="list-group list-group-flush">
-                                    <% recentTasks.forEach(function(task) { %>
-                                        <div class="list-group-item d-flex justify-content-between align-items-center">
-                                            <div>
-                                                <h6 class="mb-1">
-                                                    <a href="/tasks/<%= task.id %>" class="text-decoration-none">
-                                                        <%= task.title %>
-                                                    </a>
-                                                </h6>
-                                                <p class="mb-1 text-muted small">
-                                                    <% if (task.assignedUser) { %>
-                                                        Assigned to: <%= task.assignedUser %>
-                                                    <% } else { %>
-                                                        Unassigned
-                                                    <% } %>
-                                                </p>
-                                                <% if (task.dueDate) { %>
-                                                    <small class="text-muted">
-                                                        Due: <%= new Date(task.dueDate).toLocaleDateString() %>
-                                                    </small>
-                                                <% } %>
-                                            </div>
-                                            <div class="text-end">
-                                                <span class="badge bg-<%= task.getStatusColor() %> mb-1">
-                                                    <%= task.status %>
-                                                </span><br>
-                                                <span class="badge bg-<%= task.getPriorityColor() %>">
-                                                    <%= task.priority %>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    <% }); %>
-                                </div>
-                            <% } else { %>
-                                <div class="text-center py-4">
-                                    <i class="bi bi-inbox display-4 text-muted"></i>
-                                    <p class="text-muted mt-2">No recent tasks found</p>
-                                    <a href="/tasks/create" class="btn btn-primary">
-                                        <i class="bi bi-plus me-1"></i>Create First Task
-                                    </a>
-                                </div>
-                            <% } %>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Actions & Overdue Tasks -->
-                <div class="col-md-4">
-                    <!-- Quick Actions -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="bi bi-lightning me-2"></i>Quick Actions
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="d-grid gap-2">
-                                <a href="/tasks/create" class="btn btn-primary">
-                                    <i class="bi bi-plus me-1"></i>Create Task
-                                </a>
-                                <a href="/tasks/my-tasks" class="btn btn-outline-primary">
-                                    <i class="bi bi-person-check me-1"></i>My Tasks
-                                </a>
-                                <% if (isManager || isAdmin) { %>
-                                <a href="/users" class="btn btn-outline-secondary">
-                                    <i class="bi bi-people me-1"></i>Manage Users
-                                </a>
-                                <% } %>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- User Statistics (Admin/Manager) -->
-                    <% if (userStats) { %>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0">
-                                <i class="bi bi-people me-2"></i>User Statistics
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row text-center">
-                                <div class="col-6 mb-3">
-                                    <h4 class="text-primary"><%= userStats.total %></h4>
-                                    <small class="text-muted">Total Users</small>
-                                </div>
-                                <div class="col-6 mb-3">
-                                    <h4 class="text-info"><%= userStats.members %></h4>
-                                    <small class="text-muted">Members</small>
-                                </div>
-                                <div class="col-6">
-                                    <h4 class="text-warning"><%= userStats.managers %></h4>
-                                    <small class="text-muted">Managers</small>
-                                </div>
-                                <div class="col-6">
-                                    <h4 class="text-danger"><%= userStats.admins %></h4>
-                                    <small class="text-muted">Admins</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <% } %>
-
-                    <!-- Overdue Tasks -->
-                    <% if (overdueTasks.length > 0) { %>
-                    <div class="card">
-                        <div class="card-header bg-danger text-white">
-                            <h5 class="mb-0">
-                                <i class="bi bi-exclamation-triangle me-2"></i>Overdue Tasks
-                            </h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="list-group list-group-flush">
-                                <% overdueTasks.forEach(function(task) { %>
-                                    <div class="list-group-item px-0">
-                                        <div class="d-flex justify-content-between align-items-start">
-                                            <div>
-                                                <h6 class="mb-1">
-                                                    <a href="/tasks/<%= task.id %>" class="text-decoration-none">
-                                                        <%= task.title %>
-                                                    </a>
-                                                </h6>
-                                                <small class="text-danger">
-                                                    <i class="bi bi-calendar-x me-1"></i>
-                                                    Due: <%= new Date(task.dueDate).toLocaleDateString() %>
-                                                </small>
-                                            </div>
-                                            <span class="badge bg-<%= task.getPriorityColor() %>">
-                                                <%= task.priority %>
-                                            </span>
-                                        </div>
-                                    </div>
-                                <% }); %>
-                            </div>
-                            <div class="text-center mt-2">
-                                <a href="/tasks/overdue" class="btn btn-outline-danger btn-sm">
-                                    View All Overdue
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    <% } %>
-                </div>
-            </div>
+  <div class="row">
+    <div class="col-md-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+        <div class="text-muted">
+          Welcome back, <strong><%= user.username %></strong>
         </div>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+          <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Total Tasks</h6>
+                  <h2 class="mb-0"><%= taskStats.total %></h2>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-list-task fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+          <div class="card bg-warning text-white h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Pending</h6>
+                  <h2 class="mb-0"><%= taskStats.pending %></h2>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-clock fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+          <div class="card bg-info text-white h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">In Progress</h6>
+                  <h2 class="mb-0"><%= taskStats.in_progress %></h2>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-gear fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+          <div class="card bg-success text-white h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <h6 class="card-title">Completed</h6>
+                  <h2 class="mb-0"><%= taskStats.completed %></h2>
+                </div>
+                <div class="align-self-center">
+                  <i class="bi bi-check-circle fs-1"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overdue Tasks Alert -->
+      <% if (taskStats.overdue > 0) { %>
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="alert alert-danger">
+            <h5 class="alert-heading">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Overdue Tasks
+            </h5>
+            <p class="mb-2">
+              You have <strong><%= taskStats.overdue %></strong> overdue task(s)
+              that need attention.
+            </p>
+            <a href="/tasks/overdue" class="btn btn-outline-danger btn-sm">
+              <i class="bi bi-eye me-1"></i>View Overdue Tasks
+            </a>
+          </div>
+        </div>
+      </div>
+      <% } %>
+
+      <div class="row">
+        <!-- Recent Tasks -->
+        <div class="col-md-8 mb-4">
+          <div class="card">
+            <div
+              class="card-header d-flex justify-content-between align-items-center"
+            >
+              <h5 class="mb-0">
+                <i class="bi bi-clock-history me-2"></i>Recent Tasks
+              </h5>
+              <a href="/tasks" class="btn btn-outline-primary btn-sm"
+                >View All</a
+              >
+            </div>
+            <div class="card-body">
+              <% if (recentTasks.length > 0) { %>
+              <div class="list-group list-group-flush">
+                <% recentTasks.forEach(function(task) { %>
+                <div
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <div>
+                    <h6 class="mb-1">
+                      <a
+                        href="/tasks/<%= task.id %>"
+                        class="text-decoration-none"
+                      >
+                        <%= task.title %>
+                      </a>
+                    </h6>
+                    <p class="mb-1 text-muted small">
+                      <% if (task.assignedUser) { %> Assigned to: <%=
+                      task.assignedUser %> <% } else { %> Unassigned <% } %>
+                    </p>
+                    <% if (task.dueDate) { %>
+                    <small class="text-muted">
+                      Due: <%= new Date(task.dueDate).toLocaleDateString() %>
+                    </small>
+                    <% } %>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-<%= task.getStatusColor() %> mb-1">
+                      <%= task.status %> </span
+                    ><br />
+                    <span class="badge bg-<%= task.getPriorityColor() %>">
+                      <%= task.priority %>
+                    </span>
+                  </div>
+                </div>
+                <% }); %>
+              </div>
+              <% } else { %>
+              <div class="text-center py-4">
+                <i class="bi bi-inbox display-4 text-muted"></i>
+                <p class="text-muted mt-2">No recent tasks found</p>
+                <a href="/tasks/create" class="btn btn-primary">
+                  <i class="bi bi-plus me-1"></i>Create First Task
+                </a>
+              </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions & Overdue Tasks -->
+        <div class="col-md-4">
+          <!-- Quick Actions -->
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="bi bi-lightning me-2"></i>Quick Actions
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="d-grid gap-2">
+                <a href="/tasks/create" class="btn btn-primary">
+                  <i class="bi bi-plus me-1"></i>Create Task
+                </a>
+                <a href="/tasks/my-tasks" class="btn btn-outline-primary">
+                  <i class="bi bi-person-check me-1"></i>My Tasks
+                </a>
+                <% if (isManager || isAdmin) { %>
+                <a href="/users" class="btn btn-outline-secondary">
+                  <i class="bi bi-people me-1"></i>Manage Users
+                </a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Statistics (Admin/Manager) -->
+          <% if (userStats) { %>
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5 class="mb-0">
+                <i class="bi bi-people me-2"></i>User Statistics
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row text-center">
+                <div class="col-6 mb-3">
+                  <h4 class="text-primary"><%= userStats.total %></h4>
+                  <small class="text-muted">Total Users</small>
+                </div>
+                <div class="col-6 mb-3">
+                  <h4 class="text-info"><%= userStats.members %></h4>
+                  <small class="text-muted">Members</small>
+                </div>
+                <div class="col-6">
+                  <h4 class="text-warning"><%= userStats.managers %></h4>
+                  <small class="text-muted">Managers</small>
+                </div>
+                <div class="col-6">
+                  <h4 class="text-danger"><%= userStats.admins %></h4>
+                  <small class="text-muted">Admins</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <% } %>
+
+          <!-- Overdue Tasks -->
+          <% if (overdueTasks.length > 0) { %>
+          <div class="card">
+            <div class="card-header bg-danger text-white">
+              <h5 class="mb-0">
+                <i class="bi bi-exclamation-triangle me-2"></i>Overdue Tasks
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="list-group list-group-flush">
+                <% overdueTasks.forEach(function(task) { %>
+                <div class="list-group-item px-0">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="mb-1">
+                        <a
+                          href="/tasks/<%= task.id %>"
+                          class="text-decoration-none"
+                        >
+                          <%= task.title %>
+                        </a>
+                      </h6>
+                      <small class="text-danger">
+                        <i class="bi bi-calendar-x me-1"></i>
+                        Due: <%= new Date(task.dueDate).toLocaleDateString() %>
+                      </small>
+                    </div>
+                    <span class="badge bg-<%= task.getPriorityColor() %>">
+                      <%= task.priority %>
+                    </span>
+                  </div>
+                </div>
+                <% }); %>
+              </div>
+              <div class="text-center mt-2">
+                <a href="/tasks/overdue" class="btn btn-outline-danger btn-sm">
+                  View All Overdue
+                </a>
+              </div>
+            </div>
+          </div>
+          <% } %>
+        </div>
+      </div>
     </div>
+  </div>
 </div>

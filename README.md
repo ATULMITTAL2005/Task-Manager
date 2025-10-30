@@ -22,26 +22,31 @@ A comprehensive task management web application built with Node.js, MySQL, and E
 ## Installation
 
 1. Clone the repository:
+
 ```bash
 git clone <repository-url>
 cd Task-Manager
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Configure environment variables:
+
    - Copy `.env.example` to `.env`
    - Update database credentials and other configuration
 
 4. Initialize the database:
+
 ```bash
 npm run db:init
 ```
 
 5. Start the application:
+
 ```bash
 # Development mode
 npm run dev
@@ -75,6 +80,7 @@ Task-Manager/
 ## API Endpoints
 
 ### Authentication
+
 - `GET /auth/login` - Login page
 - `POST /auth/login` - Login user
 - `GET /auth/register` - Registration page
@@ -82,6 +88,7 @@ Task-Manager/
 - `POST /auth/logout` - Logout user
 
 ### Tasks
+
 - `GET /tasks` - List tasks with filtering/sorting
 - `GET /tasks/create` - Create task form
 - `POST /tasks` - Create new task
@@ -90,6 +97,7 @@ Task-Manager/
 - `DELETE /tasks/:id` - Delete task
 
 ### Users (Admin/Manager only)
+
 - `GET /users` - List users
 - `GET /users/:id` - View user profile
 - `PUT /users/:id/role` - Update user role
@@ -97,12 +105,15 @@ Task-Manager/
 ## Database Schema
 
 ### Users Table
+
 - id, username, email, password, role, created_at, updated_at
 
 ### Tasks Table
+
 - id, title, description, priority, status, due_date, assigned_to, created_by, created_at, updated_at
 
 ### Roles
+
 - admin, manager, member
 
 ## Contributing
